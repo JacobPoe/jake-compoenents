@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 
-import Button from "./../button/button";
+import Button from "../button/button";
 
 import { IOService } from "../../../services/io.service";
 
@@ -18,20 +18,7 @@ const AudioRecorder = (props) => {
             setRecording((prevRecording) => !prevRecording);
             if (recording) {
                 const blob = await IOService.stopRecordingAudio(mediaRecorderRef, audioChunksRef);
-                await props.postAudioPromptCallback(blob,
-                    {
-                        mode: props.mode,
-                        requestNarratedResponses: props.requestNarratedResponses
-                    }).then((response) => {
-                        props.setMessagesRef(
-                            prevMessages => [
-                                ...prevMessages,
-                                {
-                                    text: response.text,
-                                    transcription: response.transcription,
-                                    type: 'bot'
-                                }]);
-                    });
+                await props.recordAudioCallback(blob);
             } else {
                 await IOService.startRecordingAudio(audioChunksRef, mediaRecorderRef);
             }
